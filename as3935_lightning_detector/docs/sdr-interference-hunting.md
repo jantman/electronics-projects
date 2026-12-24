@@ -313,13 +313,23 @@ position sensor, so if the loop is turned by hand, set 0 again.
 - **The method works.** At gain 10 the two passes agree within 0.5° on the two strongest stations, which
   null at clearly different angles. Their nulls are 16 dB deep: usable, but short of the 20 dB goal.
 - **There is a steady broadband noise source** across most of 530-1700 kHz, up to about 23 dB above its
-  null, which falls at **about 146° on the dial (or 326°)**. It is present all the time, so it is not
-  itself the scheduled source. It may be our own equipment; not yet identified.
+  null, at **about 146° (or 326°)** in software angles. It is present all the time, so it is not
+  itself the scheduled source.
+- **That noise is not our own equipment.** With the loop near the noise's peak, unplugging the motor's
+  wall wart, the camera's supply and the ESP32's supply, one at a time, left it unchanged. Moving the
+  Pi, the motor controller and their supplies round to about 100° lowered it by about 1 dB, and the
+  null did not follow them.
+- **Use the software's angle, not the dial's.** By eye the dial read 0, 45, 75 and 168 at software 0,
+  54, 90 and 180, then 0 again. That fits a mast off-center in the hand-made dial. The stations'
+  patterns repeat after 180 software degrees to within about 3%, so the loop does turn as commanded.
+- **The base can be nudged.** After the Pi was moved, the stations' nulls had shifted about 4.5° while
+  the dial still read 0, so the whole base had turned. Sweep the AM stations again after
+  any work near it, and measure bearings against them.
 
 ### Next steps, in order
 
-1. **Identify the steady noise source at 146/326**, starting with our own equipment (the Pi, the motor
-   supply), by switching things off one at a time.
+1. **Identify the steady noise source at 146/326.** Our own equipment is ruled out, so look along that
+   line in the house, and next door.
 2. **Dial 0 points out through the attic's exterior wall**, on the right side of the house; 180 points
    back into the house. Re-zero it the same way if the antenna moves.
 3. **Null on the oven** while it is cycling. It is the known source (§11.11), so it tests the method.
