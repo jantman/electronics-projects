@@ -480,6 +480,8 @@ as3935-protoboard-layout.pdf  hole-by-hole layout for both boards
 make-wiring-diagram.py        regenerates the wiring PDF      (needs reportlab)
 make-protoboard-layout.py     regenerates the layout PDF      (needs reportlab)
 DRAWING-VERSION               shared date stamp printed in both PDFs' footers
+loop-rotator-setup.pdf        SDR loop rotator: wiring and setup   (make-loop-rotator-setup.py)
+loop-rotator-dial.pdf         SDR loop rotator: printable dial     (make-loop-rotator-dial.py)
 images/                       build photographs (thumbnails in images/thumbs/)
 tools/                        measurement instruments — see tools/README.md
   ambient-survey.py             site survey: counts and buckets INT_NH / INT_D / INT_L
@@ -489,7 +491,7 @@ sen39002-emulator-uno/        PlatformIO project for the SEN-39002 emulator shie
 docs/
   project-notebook.md           the full engineering history — every § reference points here
   strike-pipeline-design.md     the per-strike MQTT pipeline: designed, not built
-  sdr-interference-hunting.md   how to hunt a 500 kHz interference source, if it comes to that
+  sdr-interference-hunting.md   how to hunt an interference source with an SDR, and the rig as built
 ```
 
 **[`docs/project-notebook.md`](docs/project-notebook.md) is the interesting document** if you are

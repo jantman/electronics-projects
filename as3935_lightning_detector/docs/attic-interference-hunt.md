@@ -232,6 +232,10 @@ Use [`sdr-interference-hunting.md`](sdr-interference-hunting.md) for what to buy
 and tune the loop, and the driver setup. All of that applies unchanged. Two things change in
 method:
 
+> **Status, 2026-12-24:** the SDR and a motorised loop are installed in the attic and powered, but
+> have not been noise-checked or calibrated there. See
+> [the rig as built](sdr-interference-hunting.md#7-the-rig-as-built).
+
 **This is a far easier target than the noise floor that document was written for.** §11.5's
 noise floor had no schedule, so the guide's method centres on long `rtl_power` runs correlated
 against survey buckets. Here the source tells you when it will transmit, to within a minute:

@@ -18,7 +18,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 
 OUT = "loop-rotator-setup.pdf"
-VERSION = "2026-11-07"
+VERSION = "2026-12-24"
 W, H = letter
 M = 0.6 * inch
 
@@ -304,7 +304,7 @@ def page1(c):
          "  half-stepped: 0.9 deg per step"], accent=GREEN)
     box(c, col[1], row[2], bw, bh, "L298 module (34652MP)",
         ["Plain H-bridge, voltage drive:", "held position = DC, no chopper.",
-         "  J-1 jumper REMOVED"], accent=GREEN)
+         "  J-1 jumper FITTED"], accent=GREEN)
     box(c, col[2], row[2], bw, bh, "12 V DC wall wart",
         [">= 1 A, barrel plug.", "Transformer type preferred;", "  test any switcher (page 4)"],
         accent=RED)
@@ -358,8 +358,8 @@ def page1(c):
               [30, 270, 225])
 
     note(c, M, y - 10, "Three things that break hardware", [
-        "1. J-1 on the L298 module must be REMOVED. It ties the logic 5 V rail to the motor supply;",
-        "    fitted with 12 V applied, it puts 12 V into the L298's logic and out of its +5V terminal.",
+        "1. J-1 on the L298 module must be FITTED: on our board it feeds 12 V to the 5 V regulator, and",
+        "    without it the logic has no power. MPJA's data sheet says the opposite; check a new board (A).",
         "2. The L298 module's +5V terminal is an OUTPUT (78M05 regulator). Connect nothing to it,",
         "    and never connect the Pi's 5 V anywhere on the module.",
         "3. Do not unplug the motor while it is powered: the L298 is driving 60 mH coils.",
@@ -406,7 +406,7 @@ def page2(c):
         rowh=22, pad=34, sub="screw terminals")
     c.setFillColor(AMBER)
     c.setFont("Helvetica-Bold", 7.6)
-    c.drawString(tbx + 8, tby - 12, "J-1: REMOVED")
+    c.drawString(tbx + 8, tby - 12, "J-1: FITTED")
     c.setFont("Helvetica", 7)
     c.setFillColor(MUTED)
     c.drawString(tbx + 8, tby - 22, "+5V is the regulator's output.")
@@ -651,7 +651,8 @@ def page4(c):
     y = checklist(c, x1, y, "A. Before any power", [
         "Meter the motor pigtail: red-yellow and orange-blue each about 34 ohm; red-orange open. "
         "If not, the coil pairs differ from page 2: find the pairs by resistance and wire each pair to one OUT terminal.",
-        "J-1 removed from the L298 module. ENA and ENB jumpers fitted.",
+        "ENA, ENB and J-1 jumpers fitted. On a new L298 module, before fitting J-1 (unpowered): one pin "
+        "about 0 ohm to +12V, the other about 0 ohm to the 78M05 input leg and NOT to +5V.",
         "R1-R4 (10k) fitted from IN1-IN4 to GND.",
         "Wall wart polarity checked with a meter before it goes into TS-1.",
     ], colw)
@@ -702,9 +703,11 @@ def page4(c):
     c.setFont("Helvetica-Bold", 10)
     c.drawString(M, yb, "Troubleshooting")
     table(c, M, yb - 16, ["Symptom", "Likely cause", "Fix"], [
+        ["Motor dead, module LED off, +5V reads 0", "J-1 not fitted, so no logic supply",
+         "Fit J-1 (step A2)"],
         ["Motor buzzes or twitches, does not turn", "A coil's pair split across OUT A / OUT B",
          "Re-pair by resistance (step A1)"],
-        ["Turns the wrong way", "One coil's two wires swapped (harmless)", "zero --reverse (step C)"],
+        ["Turns the wrong way (ours did)", "One coil's two wires swapped (harmless)", "zero --reverse (step C)"],
         ["Misses steps / passes disagree", "Too fast for the loop's inertia, or binding",
          "--rate 10; check coupler + collar"],
         ["L298 or motor hot after long holds", "Expected: ~6 W while holding",

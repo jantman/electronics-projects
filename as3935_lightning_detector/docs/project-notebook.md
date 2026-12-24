@@ -1387,13 +1387,15 @@ lightning-detector.yaml       complete ESPHome configuration
 as3935-node-wiring.pdf        printable point-to-point wiring set  (make-wiring-diagram.py)
 as3935-protoboard-layout.pdf  hole-by-hole board layouts           (make-protoboard-layout.py)
 DRAWING-VERSION               shared date stamp printed in both PDFs' footers
+loop-rotator-setup.pdf        SDR loop rotator: wiring and setup   (make-loop-rotator-setup.py)
+loop-rotator-dial.pdf         SDR loop rotator: printable dial     (make-loop-rotator-dial.py)
 images/                       build photographs, with 640 px thumbnails in images/thumbs/
 tools/                        measurement instruments
 sen39002-emulator-uno/        PlatformIO project for the emulator shield
 docs/
   project-notebook.md         this file — the full engineering history
   strike-pipeline-design.md   the MQTT per-strike pipeline, designed, not built
-  sdr-interference-hunting.md the noise-floor investigation, if it is ever needed
+  sdr-interference-hunting.md finding interference with an SDR and a loop, and the rig as built
 ```
 
 - `lightning-detector.yaml` — complete ESPHome configuration.
@@ -1450,6 +1452,8 @@ Cable length and supply are separate one-variable experiments afterwards; cable 
   to see whether the source also produces disturbers, and only then
   [`sdr-interference-hunting.md`](sdr-interference-hunting.md) — the schedule makes it a much
   easier SDR target than the noise floor ever was, because you know when to listen.
+  **As of 2026-12-24** the SDR and its motorised loop are installed in the attic; the noise check and
+  calibration sweep come next ([the rig as built](sdr-interference-hunting.md#7-the-rig-as-built)).
 - **Baseline the garage attic (from 2026-09-22 12:20).** Installed — §11.10. WiFi and thermals are read and fine; nothing else is. In order: **(1) the emulator liveness check**, which is blocking, because five quiet hours and a patch cable knocked loose in the move are the same observation (§11.7); **(2) a multi-day survey** through `tools/ws-log-bridge.py` into `tools/ambient-survey.py`, keeping the raw stream, long enough to see several daily heat cycles — this is the only way to get the attic's disturber and noise-floor rates, which §11.3's 0.6/min average never credibly gave. The closet is the fallback if it reads badly.
 - **Hunt the noise floor (`INT_NH`).** Characterised in §11.5 and still unexplained: bimodal, irregular, invisible to whole-house power metering, unmoved by removing mains coupling, uncorrelated with temperature. **Re-measure on the protoboard before investing in it** — the bimodality may be an artefact of the disqualified platform. If it survives, the next instrument is an SDR covering ~500 kHz with a loop antenna, listening beside the sensor — see [`sdr-interference-hunting.md`](sdr-interference-hunting.md).
 - **Rotation test.** Now finally meaningful: §10.1's null-bearing logic assumes a distant, stationary source, which was violated while sensor and ESP32 were bolted to the same breadboard. With the sensor in its own enclosure on a cable it can turn independently.

@@ -4,6 +4,10 @@
 §2 and §4 revised 2026-10-10 for the RTL-SDR Blog V4's end of production and for the attic's
 scheduled source (§11.11, [`attic-interference-hunt.md`](attic-interference-hunt.md)).*
 
+**Status, 2026-12-24: the receiver and a motorised loop are built and installed in the attic, but
+have not taken a measurement there yet. Current state and next steps are in
+[section 7 below](#7-the-rig-as-built).**
+
 This document exists so that **if** the noise-floor problem survives the hardware rebuild, you can order parts and start work without re-deriving any of this. It covers what to buy, what not to buy, how to build the one part that actually matters, and how to run the hunt.
 
 ---
@@ -261,3 +265,49 @@ The laptop and its charger are themselves excellent 500 kHz noise sources (READM
 - **Best case:** a toggling signal at 500 kHz that correlates with the survey's loud/quiet buckets, with a bearing that triangulates to a specific device. Unplug it and confirm the noise floor drops — then confirm again by plugging it back in. **Run the A′ control.** README §11.3 is a standing reminder of what happens when you skip it.
 - **Also a result:** the SDR sees nothing at 500 kHz that correlates. That points back at the build itself rather than the environment, and is worth knowing.
 - **Also a result:** bearings that triangulate off-property. Then it is a neighbour's device or a broadcast source, neither of which you can fix — and the answer becomes shielding, relocation, or accepting a higher `noise_level` setting.
+
+---
+
+## 7. The rig as built
+
+*State on 2026-12-24.* Wiring, mechanics, bring-up and troubleshooting are in
+[`loop-rotator-setup.pdf`](../loop-rotator-setup.pdf); the angle dial for the base plate is
+[`loop-rotator-dial.pdf`](../loop-rotator-dial.pdf).
+
+- **Receiver:** RTL-SDR Blog V4 and MLA-30+ active loop, on a Raspberry Pi 4 (`gpiopi`).
+- **Rotator:** NEMA 17 stepper on an L298 module, driven by the `loop-rotator` command on the Pi.
+- **Location:** the garage attic, its final position, assembled, set to 0 on the dial and powered.
+
+### What the bench tests showed (2026-12-24)
+
+| Check | Result |
+|---|---|
+| L298 logic supply | 5.02 V, once jumper J-1 was fitted |
+| Coil drive while holding (OUT1 to OUT2) | 10.2 V, and the loop is stiff by hand |
+| Direction | Ran backwards, corrected with `zero --reverse`; angles now increase clockwise |
+| `goto 45` | Dial read about 40 |
+| Three 0/180/0 round trips | Finished on 0; the intermediate stops looked close to 180 (read by eye) |
+
+**Why the motor was dead at first:** J-1 was off, as the module's data sheet instructs for a 12 V
+supply. On this board J-1 feeds the onboard 5 V regulator, so without it the L298 has no logic
+supply. Resistance measurements confirmed it. The drawing now says so, and gives the check to make
+before fitting J-1 on another module.
+
+**Accuracy: treat a bearing as good to about ±5°.** There are a few degrees of play in the mechanics,
+accepted as good enough to find a device in a house. Always sweep with `--passes 2`: the passes run
+in opposite directions, so the play should shift them opposite ways, and `loop-rotator analyze` fits
+one null to both. Compare the two passes in its table as well. The software counts steps and has no
+position sensor, so if the loop is turned by hand, set 0 again.
+
+### Next steps, in order
+
+1. **Noise check in the attic** (drawing page 4, section D): log 520-1720 kHz with the wall wart
+   unplugged, then plugged in with the coils off, then with the coils holding. The floor at a quiet
+   channel should not move. The Pi is on throughout, so this does not test the Pi's own noise.
+2. **Calibration sweep on AM stations** (section E): two passes over 180°. Look for a null more than
+   20 dB deep, with the passes agreeing within a few degrees.
+3. **Tie dial 0 to the house.** Record which way 0 points, or a bearing means nothing off the dial.
+4. **Null on the oven** while it is cycling. It is the known source (§11.11), so it tests the method.
+5. **Listen across the scheduled windows**, following Phase 3 of
+   [`attic-interference-hunt.md`](attic-interference-hunt.md). A burst lasts seconds and a sweep takes
+   minutes, so hold one angle per window and compare windows, rather than sweeping during one.
