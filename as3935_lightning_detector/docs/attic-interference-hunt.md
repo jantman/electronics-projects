@@ -39,6 +39,12 @@ That is a device with its own clock. Two cautions about what it implies:
   divides 24 hours, so it repeats at the same wall-clock times forever. The 04:xx jump on 10-06
   looks like something being **reset or power-cycled**, and that could be checked against
   whatever happened in the house on 10-05/10-06.
+- **Settled 2026-12-24: the source follows local time, including DST.** On 2026-11-01, when the
+  clocks went back, the 04:10 burst came at 04:11 local that same morning, and all the windows have
+  stayed at the same local times since (`window-report.py`, 10-28 to 11-08 and 12-14 to 12-24). A
+  free-running interval timer would have moved an hour earlier. So the clock is one that
+  adjusts for DST by itself, such as a networked device or one with DST rules built in, or
+  something controlled by one.
 - **00:36 is not on the 8-hour grid** (20:10 + 4 h 26 m). It is either a second source or a
   second schedule on the same device.
 
@@ -232,8 +238,7 @@ Use [`sdr-interference-hunting.md`](sdr-interference-hunting.md) for what to buy
 and tune the loop, and the driver setup. All of that applies unchanged. Two things change in
 method:
 
-> **Status, 2026-12-24:** the SDR and a motorised loop are installed in the attic and powered, but
-> have not been noise-checked or calibrated there. See
+> **Status, 2026-12-24:** the SDR and a motorised loop are installed in the attic and calibrated. See
 > [the rig as built](sdr-interference-hunting.md#7-the-rig-as-built).
 
 **This is a far easier target than the noise floor that document was written for.** §11.5's
@@ -241,7 +246,8 @@ noise floor had no schedule, so the guide's method centres on long `rtl_power` r
 against survey buckets. Here the source tells you when it will transmit, to within a minute:
 
 1. **Correlate first, but cheaply.** Log `rtl_power` beside the sensor across one 00:36 window
-   (00:30–00:45, 1 s integration, `-f 450k:550k:1k -i 1`). A band-power spike at the burst
+   (00:30–00:50, 1 s integration, `-f 450k:1650k:2k -i 1`; `rtl_power` loses the signal at spans
+   under about 1 MHz). A band-power spike at the burst
    seconds, and nowhere else, confirms the SDR sees what the AS3935 sees. That takes one night,
    not several hours of buckets.
 2. **Then direction-find in the windows only.** Be in position, loop tuned, waterfall up, at

@@ -1209,7 +1209,9 @@ are eight hours apart, which suggests one source on an 8-hour cycle plus a secon
 8-hour grid; and on the days 12:10/20:10 shift to 12:25/20:25 they usually shift together (09-28,
 10-04, 10-08). That fits a device counting fixed 8-hour intervals that was reset or power-cycled
 around 10-05/06, as well as it fits a time-of-day schedule — either way, not weather. What changed
-in the house on 10-05/06 is worth asking.
+in the house on 10-05/06 is worth asking. **Update 2026-12-24:** the bursts kept to local time
+through the 2026-11-01 clock change, from that same night, so it is a DST-aware clock and not a
+free-running 8-hour timer ([`attic-interference-hunt.md`](attic-interference-hunt.md) §0).
 
 The bursts also *look* alike, which strikes do not: two to six events in under ten seconds,
 usually repeating **the same distance code** throughout, with energies in a narrow mid band.
@@ -1452,8 +1454,8 @@ Cable length and supply are separate one-variable experiments afterwards; cable 
   to see whether the source also produces disturbers, and only then
   [`sdr-interference-hunting.md`](sdr-interference-hunting.md) — the schedule makes it a much
   easier SDR target than the noise floor ever was, because you know when to listen.
-  **As of 2026-12-24** the SDR and its motorised loop are installed in the attic; the noise check and
-  calibration sweep come next ([the rig as built](sdr-interference-hunting.md#7-the-rig-as-built)).
+  **As of 2026-12-24** the SDR and its motorised loop are installed in the attic and
+  calibrated; the oven null and the scheduled windows come next ([the rig as built](sdr-interference-hunting.md#7-the-rig-as-built)).
 - **Baseline the garage attic (from 2026-09-22 12:20).** Installed — §11.10. WiFi and thermals are read and fine; nothing else is. In order: **(1) the emulator liveness check**, which is blocking, because five quiet hours and a patch cable knocked loose in the move are the same observation (§11.7); **(2) a multi-day survey** through `tools/ws-log-bridge.py` into `tools/ambient-survey.py`, keeping the raw stream, long enough to see several daily heat cycles — this is the only way to get the attic's disturber and noise-floor rates, which §11.3's 0.6/min average never credibly gave. The closet is the fallback if it reads badly.
 - **Hunt the noise floor (`INT_NH`).** Characterised in §11.5 and still unexplained: bimodal, irregular, invisible to whole-house power metering, unmoved by removing mains coupling, uncorrelated with temperature. **Re-measure on the protoboard before investing in it** — the bimodality may be an artefact of the disqualified platform. If it survives, the next instrument is an SDR covering ~500 kHz with a loop antenna, listening beside the sensor — see [`sdr-interference-hunting.md`](sdr-interference-hunting.md).
 - **Rotation test.** Now finally meaningful: §10.1's null-bearing logic assumes a distant, stationary source, which was violated while sensor and ESP32 were bolted to the same breadboard. With the sensor in its own enclosure on a cable it can turn independently.

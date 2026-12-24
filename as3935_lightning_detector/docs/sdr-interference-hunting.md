@@ -4,8 +4,8 @@
 §2 and §4 revised 2026-10-10 for the RTL-SDR Blog V4's end of production and for the attic's
 scheduled source (§11.11, [`attic-interference-hunt.md`](attic-interference-hunt.md)).*
 
-**Status, 2026-12-24: the receiver and a motorised loop are built and installed in the attic, but
-have not taken a measurement there yet. Current state and next steps are in
+**Status, 2026-12-24: the receiver and a motorised loop are built, installed in the attic and
+calibrated there. Current state and next steps are in
 [section 7 below](#7-the-rig-as-built).**
 
 This document exists so that **if** the noise-floor problem survives the hardware rebuild, you can order parts and start work without re-deriving any of this. It covers what to buy, what not to buy, how to build the one part that actually matters, and how to run the hunt.
@@ -237,7 +237,7 @@ This is the step that turns a suspicion into a fact, and it is worth the wait.
 `rtl_power` logs band power to CSV over time:
 
 ```bash
-rtl_power -f 450k:550k:1k -i 60 -e 12h -g 40 sdr-500khz.csv
+rtl_power -f 450k:1650k:2k -i 60 -e 12h -g 10 sdr-500khz.csv   # spans under ~1 MHz lose the signal
 ```
 
 Run it beside the sensor for several hours **while `tools/ambient-survey.py` is also running**. Then correlate the SDR's 500 kHz band power against the survey's per-bucket noise counts.
@@ -299,15 +299,30 @@ in opposite directions, so the play should shift them opposite ways, and `loop-r
 one null to both. Compare the two passes in its table as well. The software counts steps and has no
 position sensor, so if the loop is turned by hand, set 0 again.
 
+### What the attic calibration showed (2026-12-24)
+
+- **Use gain 10, not 20.** At gain 20 the receiver overloads on the strongest AM station whenever the
+  loop faces it: going from gain 10 to 20 raised that station by 6 dB but the quiet floor by 21 dB and
+  one weak channel by 43 dB. Overload gave dozens of weak channels the strong station's null, which
+  looks convincing and is false. From gain 0 to 10 everything rose together. Until the tool's
+  default changes, pass this to `sweep`:
+  `--rtl-power-cmd "rtl_power -f 520k:1720k:2k -g 10 -w blackman-harris -i 1"`.
+- **The motor coils are quiet.** Holding against off moved the 720 kHz floor by 0.2 dB, and the
+  median across the band by under 0.5 dB (off, holding, off again; at gain 20, loop at 0). The wall
+  wart itself has not been tested unplugged.
+- **The method works.** At gain 10 the two passes agree within 0.5° on the two strongest stations, which
+  null at clearly different angles. Their nulls are 16 dB deep: usable, but short of the 20 dB goal.
+- **There is a steady broadband noise source** across most of 530-1700 kHz, up to about 23 dB above its
+  null, which falls at **about 146° on the dial (or 326°)**. It is present all the time, so it is not
+  itself the scheduled source. It may be our own equipment; not yet identified.
+
 ### Next steps, in order
 
-1. **Noise check in the attic** (drawing page 4, section D): log 520-1720 kHz with the wall wart
-   unplugged, then plugged in with the coils off, then with the coils holding. The floor at a quiet
-   channel should not move. The Pi is on throughout, so this does not test the Pi's own noise.
-2. **Calibration sweep on AM stations** (section E): two passes over 180°. Look for a null more than
-   20 dB deep, with the passes agreeing within a few degrees.
-3. **Tie dial 0 to the house.** Record which way 0 points, or a bearing means nothing off the dial.
-4. **Null on the oven** while it is cycling. It is the known source (§11.11), so it tests the method.
-5. **Listen across the scheduled windows**, following Phase 3 of
+1. **Identify the steady noise source at 146/326**, starting with our own equipment (the Pi, the motor
+   supply), by switching things off one at a time.
+2. **Dial 0 points out through the attic's exterior wall**, on the right side of the house; 180 points
+   back into the house. Re-zero it the same way if the antenna moves.
+3. **Null on the oven** while it is cycling. It is the known source (§11.11), so it tests the method.
+4. **Listen across the scheduled windows**, following Phase 3 of
    [`attic-interference-hunt.md`](attic-interference-hunt.md). A burst lasts seconds and a sweep takes
    minutes, so hold one angle per window and compare windows, rather than sweeping during one.
