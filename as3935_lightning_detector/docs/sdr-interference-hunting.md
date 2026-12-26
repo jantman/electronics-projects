@@ -304,9 +304,8 @@ position sensor, so if the loop is turned by hand, set 0 again.
 - **Use gain 10, not 20.** At gain 20 the receiver overloads on the strongest AM station whenever the
   loop faces it: going from gain 10 to 20 raised that station by 6 dB but the quiet floor by 21 dB and
   one weak channel by 43 dB. Overload gave dozens of weak channels the strong station's null, which
-  looks convincing and is false. From gain 0 to 10 everything rose together. Until the tool's
-  default changes, pass this to `sweep`:
-  `--rtl-power-cmd "rtl_power -f 520k:1720k:2k -g 10 -w blackman-harris -i 1"`.
+  looks convincing and is false. From gain 0 to 10 everything rose together. Gain 10 is
+  now the tool's default.
 - **The motor coils are quiet.** Holding against off moved the 720 kHz floor by 0.2 dB, and the
   median across the band by under 0.5 dB (off, holding, off again; at gain 20, loop at 0). The wall
   wart itself has not been tested unplugged.
@@ -333,6 +332,5 @@ position sensor, so if the loop is turned by hand, set 0 again.
 2. **Dial 0 points out through the attic's exterior wall**, on the right side of the house; 180 points
    back into the house. Re-zero it the same way if the antenna moves.
 3. **Null on the oven** while it is cycling. It is the known source (§11.11), so it tests the method.
-4. **Listen across the scheduled windows**, following Phase 3 of
-   [`attic-interference-hunt.md`](attic-interference-hunt.md). A burst lasts seconds and a sweep takes
-   minutes, so hold one angle per window and compare windows, rather than sweeping during one.
+4. **Done 2026-12-26: listen across the scheduled windows.** The source is an electric meter; see
+   [`attic-interference-hunt.md` §5](attic-interference-hunt.md#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26).

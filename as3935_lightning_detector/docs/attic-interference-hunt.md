@@ -9,6 +9,10 @@ recorded**, then **cheap physical experiments**, and only then the **SDR and dir
 from [`sdr-interference-hunting.md`](sdr-interference-hunting.md). Phase 1 has been done, and its
 results are below.
 
+> **Found, 2026-12-26: the scheduled source is an electric meter answering the utility** over the
+> power line. See [§5](#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26). Sections 0 to
+> 4 are the plan as it was written, before that was known.
+
 ---
 
 ## 0. What we are hunting
@@ -283,3 +287,68 @@ For every experiment, note the window, what changed, and whether the burst appea
 real zero, **provided the bridge's health metrics read 1 throughout** (`lightning_node_status`,
 `lightning_bridge_mqtt_connected`, `up{job="lightning"}`) and **the sensor's liveness has been
 checked** (§11.7). Without both, a quiet window means nothing.
+
+---
+
+## 5. Result: the scheduled source is an electric meter (2026-12-26)
+
+The house's electric meter has a power-line-carrier module (TWACS): the utility reads it by
+signalling over the power line. The utility's request is a small voltage disturbance at the 60 Hz zero crossings, and the
+meter replies with current pulses at the zero crossings. The timing of the reads belongs to the
+utility, which explains a schedule that follows DST and matches nothing in the house.
+
+### How it was measured
+
+- **Power line:** a 12 VAC wall transformer into an oscilloscope (10x probe, 12.5 kSa/s, 33 minutes per
+  recording). Each 60 Hz cycle was compared with the average of its neighbours, which leaves only
+  what is new in that cycle. Millivolt levels below are at the transformer's output.
+- **Radio:** the loop held at 54 (9 for the 18:00 window), with `rtl_power` at 18:00 and raw
+  `rtl_sdr` samples (1.2 MS/s, centred on 1 MHz) at 20:10, 00:36 and 04:10.
+- **Sensor:** the per-strike stream, as always.
+
+### What the recordings show
+
+Ordinary traffic is easy to see: three utility requests (~3.5 s each, ~200 mV) about every
+15 minutes, and long polling sessions at other times. **None of the ten requests in the first
+recording showed up in the radio.**
+
+Strong replies come at two levels:
+
+| Reply | Level | Radio | Strikes during it |
+|---|---|---|---|
+| 12-25 18:00:53.8 | 708 mV | +9 dB near 965 kHz | 2 (oven also on) |
+| 12-25 20:10:49.5 | 720 mV | 296 clicks | 5 of the window's 5 |
+| 12-26 00:37:55.0 | 738 mV | 192 clicks | 2 of the window's 2 |
+| 12-26 04:10:01.8 | 728 mV | 296 clicks | 5 of the window's 5 |
+| ten others | 450-590 mV | nothing in the 7 recorded | 0 |
+
+The clicks are the proof. Each is a fraction of a millisecond long and locked to a zero crossing, and
+**which crossings have one follows the reply's own data pattern**: correlation 0.78, 0.81 and 0.62
+in the three raw recordings, each at a single alignment, against about 0.1 at other alignments. The
+weaker replies gave no clicks and no match. The raw recordings' clock was 1.4 to 2.9 s off, so
+the pattern sets the alignment, not the file's start time.
+
+### Which meter
+
+**Probably this house's own.** The four loud replies are all 708-738 mV. The others fit neighbours on
+the same transformer: a neighbour's reply drops voltage only across the shared transformer, but our
+own meter's also drops it across our own service wires. That is an inference. The utility's read
+times could confirm it.
+
+### Not settled
+
+- **12:10** was not captured on the power line and radio together. The radio heard a pulse with the
+  same spectrum at 12:10:31 on 12-25.
+- **The ~18:00 window** has one matching reply, and the oven was on.
+- **The steady broadband noise and a 5 s radio pulse every 15 minutes** are separate. They null at
+  nearly the same angle (about 146 and 145.5), and the pulse matches nothing on the power line.
+- **The oven** gave 30 strikes in one afternoon and no visible click in `rtl_power`, so it has no
+  bearing. Of the 21 strikes with a power-line recording, 9 fell within a second of an unusually large
+  voltage glitch, against about 1 expected by chance.
+
+### Options
+
+1. **Discard strikes that coincide with a meter reply**, detected on the power line. Filtering by time
+   of day alone would hide real lightning, and the times drift.
+2. **Ask the utility** to check or replace the meter. Another of the same type may do the same.
+3. **Move the sensor** away from the meter and service wiring. Untested.

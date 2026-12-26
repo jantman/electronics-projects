@@ -1178,6 +1178,10 @@ cannot show (§11.9); the owed 5 V reading (§12 step 2); and only then deployme
 
 ### 11.11 The attic reports a scheduled source as lightning — 2026-09-22 to 10-10
 
+> **Update 2026-12-26:** the scheduled source is an electric meter replying to the utility over the
+> power line ([`attic-interference-hunt.md` §5](attic-interference-hunt.md#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26)).
+> The guesses below about a small load with its own clock are superseded.
+
 **The attic is not the closet.** The bedroom closet produced *no* lightning classifications in four
 days outside storms (§11.9). From the move on 2026-09-22 at 12:20 to 2026-10-10 at 08:05, the
 attic produced **256**, on every one of the 18 days, 9–26 a day, with no thunderstorm anywhere in
@@ -1447,15 +1451,14 @@ Cable length and supply are separate one-variable experiments afterwards; cable 
 ### Phase 3 — Redo the measurements that are currently meaningless
 
 - **The bedroom closet is done (2026-09-18 to 09-22).** Four days, zero false lightning, and three real storms detected — §11.9. It never got a disturber or noise-floor number, because those classes do not reach Home Assistant and no survey was running; that is the one thing the closet leg is missing.
-- **Find the attic's scheduled false-lightning source (current step, from 2026-10-10).** §11.11:
+- **Find the attic's scheduled false-lightning source (found 2026-12-26: an electric meter; what to do about it is open).** §11.11:
   bursts at ~00:36, ~04:10, ~12:10 and ~20:10 daily, plus the oven. The recorded-data sweep is
   done (it found the oven and nothing for the schedule) — plan in
   [`attic-interference-hunt.md`](attic-interference-hunt.md). Next a survey across one window with `tools/ws-log-bridge.py`
   to see whether the source also produces disturbers, and only then
   [`sdr-interference-hunting.md`](sdr-interference-hunting.md) — the schedule makes it a much
   easier SDR target than the noise floor ever was, because you know when to listen.
-  **As of 2026-12-24** the SDR and its motorised loop are installed in the attic and
-  calibrated; the oven null and the scheduled windows come next ([the rig as built](sdr-interference-hunting.md#7-the-rig-as-built)).
+  **Result and options:** [`attic-interference-hunt.md` §5](attic-interference-hunt.md#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26).
 - **Baseline the garage attic (from 2026-09-22 12:20).** Installed — §11.10. WiFi and thermals are read and fine; nothing else is. In order: **(1) the emulator liveness check**, which is blocking, because five quiet hours and a patch cable knocked loose in the move are the same observation (§11.7); **(2) a multi-day survey** through `tools/ws-log-bridge.py` into `tools/ambient-survey.py`, keeping the raw stream, long enough to see several daily heat cycles — this is the only way to get the attic's disturber and noise-floor rates, which §11.3's 0.6/min average never credibly gave. The closet is the fallback if it reads badly.
 - **Hunt the noise floor (`INT_NH`).** Characterised in §11.5 and still unexplained: bimodal, irregular, invisible to whole-house power metering, unmoved by removing mains coupling, uncorrelated with temperature. **Re-measure on the protoboard before investing in it** — the bimodality may be an artefact of the disqualified platform. If it survives, the next instrument is an SDR covering ~500 kHz with a loop antenna, listening beside the sensor — see [`sdr-interference-hunting.md`](sdr-interference-hunting.md).
 - **Rotation test.** Now finally meaningful: §10.1's null-bearing logic assumes a distant, stationary source, which was violated while sensor and ESP32 were bolted to the same breadboard. With the sensor in its own enclosure on a cable it can turn independently.
