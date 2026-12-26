@@ -302,8 +302,8 @@ utility, which explains a schedule that follows DST and matches nothing in the h
 - **Power line:** a 12 VAC wall transformer into an oscilloscope (10x probe, 12.5 kSa/s, 33 minutes per
   recording). Each 60 Hz cycle was compared with the average of its neighbours, which leaves only
   what is new in that cycle. Millivolt levels below are at the transformer's output.
-- **Radio:** the loop held at 54 (9 for the 18:00 window), with `rtl_power` at 18:00 and raw
-  `rtl_sdr` samples (1.2 MS/s, centred on 1 MHz) at 20:10, 00:36 and 04:10.
+- **Radio:** the loop held at 54 (9 for the 18:00 window), with `rtl_power` at 18:00 and 12:10
+  and raw `rtl_sdr` samples (1.2 MS/s, centred on 1 MHz) at 20:10, 00:36 and 04:10.
 - **Sensor:** the per-strike stream, as always.
 
 ### What the recordings show
@@ -320,7 +320,8 @@ Strong replies come at two levels:
 | 12-25 20:10:49.5 | 720 mV | 296 clicks | 5 of the window's 5 |
 | 12-26 00:37:55.0 | 738 mV | 192 clicks | 2 of the window's 2 |
 | 12-26 04:10:01.8 | 728 mV | 296 clicks | 5 of the window's 5 |
-| ten others | 450-590 mV | nothing in the 7 recorded | 0 |
+| 12-26 12:10:35.4 | 736 mV | +6 dB, `rtl_power` | 1 of the window's 1 |
+| eleven others | 450-590 mV | nothing in the 8 recorded | 0 |
 
 The clicks are the proof. Each is a fraction of a millisecond long and locked to a zero crossing, and
 **which crossings have one follows the reply's own data pattern**: correlation 0.78, 0.81 and 0.62
@@ -330,15 +331,13 @@ the pattern sets the alignment, not the file's start time.
 
 ### Which meter
 
-**Probably this house's own.** The four loud replies are all 708-738 mV. The others fit neighbours on
+**Probably this house's own.** The five loud replies are all 708-738 mV. The others fit neighbours on
 the same transformer: a neighbour's reply drops voltage only across the shared transformer, but our
 own meter's also drops it across our own service wires. That is an inference. The utility's read
 times could confirm it.
 
 ### Not settled
 
-- **12:10** was not captured on the power line and radio together. The radio heard a pulse with the
-  same spectrum at 12:10:31 on 12-25.
 - **The ~18:00 window** has one matching reply, and the oven was on.
 - **The steady broadband noise and a 5 s radio pulse every 15 minutes** are separate. They null at
   nearly the same angle (about 146 and 145.5), and the pulse matches nothing on the power line.
@@ -351,4 +350,5 @@ times could confirm it.
 1. **Discard strikes that coincide with a meter reply**, detected on the power line. Filtering by time
    of day alone would hide real lightning, and the times drift.
 2. **Ask the utility** to check or replace the meter. Another of the same type may do the same.
-3. **Move the sensor** away from the meter and service wiring. Untested.
+3. **Move the sensor** away from the meter and service wiring. Being tried next, in the upper attic at
+   the other side of the house.
