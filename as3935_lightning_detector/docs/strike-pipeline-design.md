@@ -8,8 +8,9 @@ implementation has to honour. Site-specific deployment — hostnames, credential
 placement, dashboard provisioning — is deliberately not here; it lives in a private
 infrastructure repository.
 
-> **Status: design only, nothing built.** Recorded so the shape of the pipeline, and the
-> reasons behind it, survive as project documentation.
+> **Status: built, and live since 2026-09-19** (notebook §11.9, *Revisited*). It records every strike to
+> an archive and a dashboard. The path into Home Assistant is still unfixed (§8.4). The text below is the
+> design as written beforehand.
 
 ---
 

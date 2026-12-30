@@ -1,7 +1,7 @@
 # AS3935 Lightning Detector Node — Engineering Notebook
 
 *Per-strike lightning detection for Home Assistant / ESPHome*
-*Compiled July 2026; last updated 2026-10-10*
+*Compiled July 2026; last updated 2026-12-30*
 
 > **This is the project's working history**, kept in full: what was tried, what failed, what
 > was retracted, and why. For the finished thing — what it is, what it is made of, and how to
@@ -22,20 +22,16 @@ the question the project had been unable to answer since July: **the detector de
 days of closet operation produced no lightning classifications at all — against the breadboard's
 3–8 per minute (§11.2).
 
-⚠️ **The garage attic is not quiet, and most of what the node reports there is not lightning
-(§11.11).** In 18 days since the move it has reported **256 "strikes" on a sky with no storms in
-it**, 9–26 every day. About two thirds arrive in short bursts at the **same wall-clock times
-every day** — ~00:36, ~04:10–04:45, ~12:10 and ~20:10 — which is a scheduled man-made source near
-the new site, not weather. Nearly all the rest is **the kitchen oven**: every oven session in
-the period produced events (§11.11). Until
-the source is found, **a strike reported from the attic is not believable on its own**, and the
-dashboard and Home Assistant show about 14 false strikes a day.
+**The garage attic was not quiet; the upper attic is (§11.11, §11.12).** In the garage attic, from
+2026-09-22 to 12-26, the node kept reporting false strikes. The scheduled ones came from an
+**electric meter replying to the utility over the power line**, and most of the rest from **the kitchen
+oven**. Moving the node to the upper attic, at the other side of the house, stopped both: 0 of 16
+meter windows fired in four days, against 56 of 59 in the two weeks before.
 
-**Installed in its final location on 2026-09-22 at 12:20 — the garage attic (§11.10).** Both
-boxes moved together from the closet. WiFi −49 to −55 dBm, ESP32 internal temperature settled at
-~50 °C on a September afternoon, consistent with §10's ~52 °C attic figure. **No liveness check
-has been run since the move**, so the attic's first quiet hours mean nothing yet — §11.7's rule
-applies: prove the sensor answers before believing a zero.
+**Project complete, 2026-12-30.** The node is installed in the upper attic and running. Two things
+remain: a **permanent supply**, since the outlet is switched with the attic light and the light has to
+stay on until then, and a **real storm** to prove its sensitivity at this spot. The rest of the open
+items below and in §15 are optional.
 
 **Hardware revision 2** was built and passed bench bring-up on 2026-09-13 (§12.2), passed §15
 Phase 2 in the woodshop the same day (§11.7), and logged ten hours at 0.005 disturbers/min in its
@@ -49,8 +45,8 @@ Distance and energy *do* land, because real strikes vary and HA records changes;
 made §11.9 readable at all. It is not a per-strike event stream, and it is not enough. The design
 for the fix is in [`strike-pipeline-design.md`](strike-pipeline-design.md).
 
-**Still owed:** 5 V at the ESP32 `5V` pin with WiFi active on the 22 AWG cable (§12 step 2); a
-liveness check in the attic; deployment tuning (`indoor: false`, and `spike_rejection` off its
+**Never done, and optional now:** 5 V at the ESP32 `5V` pin with WiFi active on the 22 AWG cable (§12
+step 2, worth doing when the supply changes); deployment tuning (`indoor: false`, and `spike_rejection` off its
 bench floor of 1 — §15 Phase 3). Note that the bench-tuned configuration is what detected the
 storms, so retuning now changes a demonstrably working instrument: do it as a one-variable
 experiment, not as a cleanup.
@@ -1181,6 +1177,9 @@ cannot show (§11.9); the owed 5 V reading (§12 step 2); and only then deployme
 > **Update 2026-12-26:** the scheduled source is an electric meter replying to the utility over the
 > power line ([`attic-interference-hunt.md` §5](attic-interference-hunt.md#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26)).
 > The guesses below about a small load with its own clock are superseded.
+>
+> **Update 2026-12-30:** moving the node to the upper attic stopped these bursts and the oven's. See
+> §11.12.
 
 **The attic is not the closet.** The bedroom closet produced *no* lightning classifications in four
 days outside storms (§11.9). From the move on 2026-09-22 at 12:20 to 2026-10-10 at 08:05, the
@@ -1294,6 +1293,21 @@ something; agreement or disagreement outside one means very little.
   distant strikes along with them. Find the source; then retune as the one-variable experiment
   §15 already asks for, with these windows as the before-and-after measure.
 
+### 11.12 Moved to the upper attic, and it is quiet — 2026-12-26 to 12-30
+
+The node moved to the upper attic, at the other side of the house, on
+2026-12-26 (last boot 15:47). Over the next four days:
+
+- **0 of 16 meter windows fired**, against 56 of 59 from 12-12 up to the move.
+- **0 strikes in 2.4 h of oven use**, against about 11 an hour before. It logged 73 disturbers in one of
+  those sessions, so the sensor was running.
+- **2 strikes in total**, both unexplained, against about 28 a day.
+- WiFi −56 dBm median (−43 to −75), ESP32 internal temperature 29–51 °C.
+
+Coverage, method and what this does not prove are in
+[`attic-interference-hunt.md` §6](attic-interference-hunt.md#6-result-the-upper-attic-is-quiet-2026-12-30). The main gap: no storm
+has been confirmed since the move, so sensitivity to real lightning there is untested.
+
 ## 12. Bring-up order
 
 **Rev 2 has no mains, so the old safety rule does not apply.** It read: *never have USB and the IRM-02-5 powered at the same time*, because the `5V`/`VIN` pin ties straight to the USB rail on most dev boards and a live mains supply back-feeds into the laptop's USB port. **That rule returns in full if you ever build the §7.3 mains variant.** With a USB brick there is only ever one supply, and swapping between the brick and a laptop is safe.
@@ -1400,7 +1414,7 @@ tools/                        measurement instruments
 sen39002-emulator-uno/        PlatformIO project for the emulator shield
 docs/
   project-notebook.md         this file — the full engineering history
-  strike-pipeline-design.md   the MQTT per-strike pipeline, designed, not built
+  strike-pipeline-design.md   the MQTT per-strike pipeline: design and event contract
   sdr-interference-hunting.md finding interference with an SDR and a loop, and the rig as built
 ```
 
@@ -1421,6 +1435,10 @@ docs/
 - `docs/project-notebook.md` — this document. Every `§` reference in the repository points into it.
 
 ## 15. Next steps, in dependency order
+
+> **The project was closed on 2026-12-30** (§11.12). What remains is a permanent supply for the upper
+> attic and a storm to prove sensitivity there. Everything else still open below is optional, and is
+> kept as the record of the plan.
 
 **Everything below the first item is blocked by it.** This is not a priority ranking, it is a dependency graph.
 
@@ -1451,7 +1469,7 @@ Cable length and supply are separate one-variable experiments afterwards; cable 
 ### Phase 3 — Redo the measurements that are currently meaningless
 
 - **The bedroom closet is done (2026-09-18 to 09-22).** Four days, zero false lightning, and three real storms detected — §11.9. It never got a disturber or noise-floor number, because those classes do not reach Home Assistant and no survey was running; that is the one thing the closet leg is missing.
-- **Find the attic's scheduled false-lightning source (found 2026-12-26: an electric meter; what to do about it is open).** §11.11:
+- **Find the attic's scheduled false-lightning source (done: an electric meter, found 2026-12-26, and avoided by moving the node, §11.12).** §11.11:
   bursts at ~00:36, ~04:10, ~12:10 and ~20:10 daily, plus the oven. The recorded-data sweep is
   done (it found the oven and nothing for the schedule) — plan in
   [`attic-interference-hunt.md`](attic-interference-hunt.md). Next a survey across one window with `tools/ws-log-bridge.py`
@@ -1459,7 +1477,7 @@ Cable length and supply are separate one-variable experiments afterwards; cable 
   [`sdr-interference-hunting.md`](sdr-interference-hunting.md) — the schedule makes it a much
   easier SDR target than the noise floor ever was, because you know when to listen.
   **Result and options:** [`attic-interference-hunt.md` §5](attic-interference-hunt.md#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26).
-- **Baseline the garage attic (from 2026-09-22 12:20).** Installed — §11.10. WiFi and thermals are read and fine; nothing else is. In order: **(1) the emulator liveness check**, which is blocking, because five quiet hours and a patch cable knocked loose in the move are the same observation (§11.7); **(2) a multi-day survey** through `tools/ws-log-bridge.py` into `tools/ambient-survey.py`, keeping the raw stream, long enough to see several daily heat cycles — this is the only way to get the attic's disturber and noise-floor rates, which §11.3's 0.6/min average never credibly gave. The closet is the fallback if it reads badly.
+- **Baseline the garage attic (from 2026-09-22 12:20; superseded by the move to the upper attic, §11.12).** Installed — §11.10. WiFi and thermals are read and fine; nothing else is. In order: **(1) the emulator liveness check**, which is blocking, because five quiet hours and a patch cable knocked loose in the move are the same observation (§11.7); **(2) a multi-day survey** through `tools/ws-log-bridge.py` into `tools/ambient-survey.py`, keeping the raw stream, long enough to see several daily heat cycles — this is the only way to get the attic's disturber and noise-floor rates, which §11.3's 0.6/min average never credibly gave. The closet is the fallback if it reads badly.
 - **Hunt the noise floor (`INT_NH`).** Characterised in §11.5 and still unexplained: bimodal, irregular, invisible to whole-house power metering, unmoved by removing mains coupling, uncorrelated with temperature. **Re-measure on the protoboard before investing in it** — the bimodality may be an artefact of the disqualified platform. If it survives, the next instrument is an SDR covering ~500 kHz with a loop antenna, listening beside the sensor — see [`sdr-interference-hunting.md`](sdr-interference-hunting.md).
 - **Rotation test.** Now finally meaningful: §10.1's null-bearing logic assumes a distant, stationary source, which was violated while sensor and ESP32 were bolted to the same breadboard. With the sensor in its own enclosure on a cable it can turn independently.
 - **Tune for deployment — carefully, and last.** `indoor: false` for attic AFE gain, and `spike_rejection` back off its bench floor of 1. ⚠️ **This is no longer a cleanup.** The bench-tuned configuration is the one that detected three real storms at 5–37 km with zero false lightning (§11.9), so every one of these knobs now has a working reference to be measured against. Change one at a time, through a storm season if that is what it takes, and read `INT_L` *alongside* the disturber rate when judging, not instead of it (§11.3).

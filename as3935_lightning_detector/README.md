@@ -75,8 +75,8 @@ Four things make that read as real lightning rather than more interference:
 - **A separate detector in the same house saw the same storms in the same hours.**
 
 And between storms, nothing at all: **zero false lightning in four days**, against 3–8 per *minute*
-on the original breadboard. (That was the bedroom closet. The garage attic, where it now lives, is
-another matter — see [Status](#status-and-known-limitations).) Getting to that number is most of what the engineering notebook is
+on the original breadboard. (That was the bedroom closet. The garage attic, its next home, was
+another matter, solved by moving it again — see [Status](#status-and-known-limitations).) Getting to that number is most of what the engineering notebook is
 about.
 
 (The WS90's steady 1–4 strikes an hour on clear nights is its own affair. Either it has a
@@ -490,7 +490,7 @@ tools/                        measurement instruments — see tools/README.md
 sen39002-emulator-uno/        PlatformIO project for the SEN-39002 emulator shield
 docs/
   project-notebook.md           the full engineering history — every § reference points here
-  strike-pipeline-design.md     the per-strike MQTT pipeline: designed, not built
+  strike-pipeline-design.md     the per-strike MQTT pipeline: design and event contract
   sdr-interference-hunting.md   how to hunt an interference source with an SDR, and the rig as built
 ```
 
@@ -503,10 +503,9 @@ summarised above.
 
 ## Status and known limitations
 
-**Working and installed.** The node has been in the garage attic since 2026-09-22, having detected
-three real storms from its previous location. WiFi −49 to −55 dBm; ESP32 internal temperature
-settling around 50 °C on a September afternoon, which is in line with the attic's ~52 °C summer
-peak.
+**Complete, working and installed.** The node detected three real storms from a bedroom closet, spent
+three months in the garage attic, and has been in the upper attic since 2026-12-26. WiFi is about
+−56 dBm there, and the ESP32 internal temperature ran 29–51 °C in its first four days.
 
 **Known limitations, honestly:**
 
@@ -525,12 +524,15 @@ peak.
 - **The strike *count* is not yet trustworthy.** The node logged about three times the WS90's count
   during the largest storm. Intra-cloud activity, the WS90's own aggregation and storm-correlated
   EMI would all produce that, and nothing here separates them.
-- ⚠️ **The attic site reports false lightning on a schedule.** Since the move the node has reported
-  9–26 "strikes" a day with no storms about, most of them in short bursts at the same clock times
-  every day (~00:36, ~04:10, ~12:10, ~20:10), and the rest mostly whenever the kitchen oven is
-  on. Those are man-made sources near the new site, which the closet never had; until it is found, an attic strike is not believable on its own. See
-  [notebook §11.11](docs/project-notebook.md). There is still no disturber or noise-floor survey
-  there — those classes never leave the node.
+- **Location decides the false-lightning rate.** In the garage attic the node reported about 28 false
+  strikes a day in December, from an electric meter replying to the utility over the power line and
+  from the kitchen oven. Moving it to the other side of the house stopped both: none in 16 meter
+  windows or 2.4 h of oven use, and 2 unexplained strikes in four days. See
+  [the hunt](docs/attic-interference-hunt.md#6-result-the-upper-attic-is-quiet-2026-12-30).
+- **Sensitivity in the upper attic is unproven until a storm passes.** The chip is running and reports
+  disturbers there, but it has not yet seen real lightning from that spot.
+- ⚠️ **It has no permanent supply yet.** Its outlet is switched with the attic light, so the light has to
+  stay on.
 - **The configuration is still bench-tuned** (`indoor: true`, `spike_rejection: 1`). It is also the
   configuration that detected three storms, so retuning it is now a change to a working instrument
   rather than a cleanup.

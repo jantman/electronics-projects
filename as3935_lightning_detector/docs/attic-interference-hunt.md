@@ -12,6 +12,9 @@ results are below.
 > **Found, 2026-12-26: the scheduled source is an electric meter answering the utility** over the
 > power line. See [§5](#5-result-the-scheduled-source-is-an-electric-meter-2026-12-26). Sections 0 to
 > 4 are the plan as it was written, before that was known.
+>
+> **Solved, 2026-12-30: moving the detector to the upper attic stopped it.** See
+> [§6](#6-result-the-upper-attic-is-quiet-2026-12-30). The hunt is closed.
 
 ---
 
@@ -350,5 +353,49 @@ times could confirm it.
 1. **Discard strikes that coincide with a meter reply**, detected on the power line. Filtering by time
    of day alone would hide real lightning, and the times drift.
 2. **Ask the utility** to check or replace the meter. Another of the same type may do the same.
-3. **Move the sensor** away from the meter and service wiring. Being tried next, in the upper attic at
-   the other side of the house.
+3. **Move the sensor** away from the meter and service wiring. **Chosen, and it worked:** the upper
+   attic, at the other side of the house. See [§6](#6-result-the-upper-attic-is-quiet-2026-12-30).
+
+---
+
+## 6. Result: the upper attic is quiet (2026-12-30)
+
+The detector moved from the garage attic to the upper attic, at the other side of the house, on
+2026-12-26, with its last boot at 15:47. The repository's configuration did not change. Data from
+`window-report.py`, 2026-12-12 to 2026-12-30 14:55:
+
+| | Garage attic, from 12-12 | Upper attic |
+|---|---|---|
+| Meter windows (00:36, 04:10, 12:10, 20:10) with strikes | 56 of 59 | **0 of 16** |
+| ~18:00 windows with strikes | 11 of 14 | **0 of 4** |
+| All strikes | 414, about 28 a day | **2 in 4 days** |
+| Strikes during oven use | 137 in 12.2 h | **0 in 2.4 h** (two sessions) |
+
+**The quiet is not missing data.** The pipeline read healthy through all 20 windows, and the node ran
+without a reboot. The one interruption after setup was an MQTT reconnection of about 10 s on 12-28 at
+01:01, outside every window.
+
+**The sensor is not dead either.** It logged 73 disturbers during the two-hour oven session on 12-28
+and 12 more in the 12:10 window on 12-30, with the oven on, and classified none of them as lightning.
+In the garage attic the oven produced about 11 strikes an hour.
+
+### Not settled
+
+- **Sensitivity to real lightning at this spot is unproven.** Disturbers show the chip is running and
+  its interrupts arrive, not that a distant strike would register. That needs a storm. The WS90
+  cannot settle it, since it counts strikes around the clock whatever the weather (§11.11).
+- **Two strikes are unexplained:** 12-26 16:14:14 (code 5, energy 199,649, 11 s after a noise-floor
+  interrupt) and 12-29 07:14:06 (code 27, energy 4,917).
+- **There was no return test.** The detector was not moved back to see the bursts return, and the power
+  line was not recorded during the trial, so "the meter went quiet the same day" is not excluded,
+  only very unlikely.
+- **The ~18:00 source was never identified.** It does not reach the new spot.
+- **The oven's mechanism, and the steady broadband noise** in
+  [`sdr-interference-hunting.md` §7](sdr-interference-hunting.md#7-the-rig-as-built), were not
+  pursued further.
+
+### Power
+
+The outlet there is switched with the attic light, so **the light has to stay on** or the detector goes
+offline. A permanent supply is to follow. The trial ran with the light on,
+so run `window-report.py` over a few days again once the light or the supply changes.

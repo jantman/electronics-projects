@@ -5,8 +5,11 @@
 scheduled source (§11.11, [`attic-interference-hunt.md`](attic-interference-hunt.md)).*
 
 **Status, 2026-12-24: the receiver and a motorised loop are built, installed in the attic and
-calibrated there. Current state and next steps are in
-[section 7 below](#7-the-rig-as-built).**
+calibrated there. The rig as built is in [section 7 below](#7-the-rig-as-built).**
+
+**Status, 2026-12-30: the hunt is closed.** The scheduled source was an electric meter, and moving the
+detector stopped the false lightning
+([`attic-interference-hunt.md` §6](attic-interference-hunt.md#6-result-the-upper-attic-is-quiet-2026-12-30)).
 
 This document exists so that **if** the noise-floor problem survives the hardware rebuild, you can order parts and start work without re-deriving any of this. It covers what to buy, what not to buy, how to build the one part that actually matters, and how to run the hunt.
 
@@ -326,6 +329,9 @@ position sensor, so if the loop is turned by hand, set 0 again.
   any work near it, and measure bearings against them.
 
 ### Next steps, in order
+
+*Optional since 2026-12-30: the detector no longer needs any of these. The steady noise source was never
+identified.*
 
 1. **Identify the steady noise source at 146/326.** Our own equipment is ruled out, so look along that
    line in the house, and next door.
